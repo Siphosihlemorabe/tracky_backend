@@ -13,8 +13,11 @@ python -m venv .venv
 pip install -e ".[dev]"
 cp .env.example .env
 alembic upgrade head
+python scripts/seed.py           # optional; does nothing if items exist
 uvicorn app.main:app --reload
 ```
+
+Then open http://127.0.0.1:8000/ — that is the Today view.
 
 ## Tests
 
@@ -22,7 +25,9 @@ uvicorn app.main:app --reload
 pytest
 ```
 
-Tests never touch the network.
+Tests never touch the network, but they do need the database container running:
+each run creates `tracky_test`, migrates it with `alembic upgrade head`, and
+truncates between tests.
 
 ## Layout
 
@@ -35,5 +40,8 @@ app/
   static/          hand-written css, vendored htmx
 alembic/           hand-written migrations
 specs/             one spec per feature, written before the code
+scripts/           local helpers (seed)
 tests/
 ```
+
+`NOTES.md` records decisions taken where the spec left room.

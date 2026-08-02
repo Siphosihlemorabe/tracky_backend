@@ -70,5 +70,14 @@ connections silently went to the native install, which failed authentication as
 projects may depend on. If you ever see `InvalidPasswordError` for user `tracky`,
 check what is actually listening on the port before touching credentials.
 
-**Posts return an HTML fragment to HTMX and a 303 redirect otherwise.** The forms
-work with JavaScript disabled and swap in place with it enabled.
+**Posts answer HTMX with `HX-Refresh` and everyone else with a 303 redirect.**
+Returning a swapped-in fragment was the other option, but a status change removes
+a card from Today entirely, so half the responses would have had to refresh the
+page anyway. The forms work with JavaScript disabled either way.
+
+**`scripts/seed.py` seeds the parked and shipped items first.** They pass through
+`active` on the way to their final status, and three active items fill the cap — so
+seeding them last fails with "Park something first." That is the rule working.
+
+**The seed script is non-destructive**: it does nothing if the user already has
+items, rather than truncating. Reset by hand when you want a clean slate.
