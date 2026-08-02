@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16
+    container_name: tracky_db
+    environment:
+      POSTGRES_USER: tracky
+      POSTGRES_PASSWORD: tracky
+      POSTGRES_DB: tracky
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tracky -d tracky"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
