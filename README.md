@@ -7,7 +7,7 @@ slice plan.
 ## Running it locally
 
 ```bash
-docker compose up -d db          # Postgres 16 on :5432
+docker compose up -d db          # Postgres 16 on :5434
 python -m venv .venv
 .venv/Scripts/activate           # Windows; source .venv/bin/activate elsewhere
 pip install -e ".[dev]"

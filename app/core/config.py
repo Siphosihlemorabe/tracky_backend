@@ -10,7 +10,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    database_url: str = "postgresql+psycopg://tracky:tracky@localhost:5432/tracky"
+    database_url: str = "postgresql+asyncpg://tracky:tracky@localhost:5434/tracky"
 
     # No auth in the MVP; every query filters on this.
     single_user_id: int = 1

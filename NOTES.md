@@ -49,9 +49,26 @@ between tests. Given up: tests need Docker up. Bought: the CHECK constraints and
 the ordering behaviour are actually exercised, and the migration is tested every
 run rather than only when someone remembers.
 
-**Async SQLAlchemy end-to-end** (`postgresql+psycopg`, `AsyncSession`, async
-routes), chosen at scaffold time because the GitHub client is async httpx and the
-sync job runs in-process. Not currently recorded in CLAUDE.md's stack decisions.
+**Async SQLAlchemy end-to-end** (`AsyncSession`, async routes), chosen at scaffold
+time because the GitHub client is async httpx and the sync job runs in-process.
+Not currently recorded in CLAUDE.md's stack decisions.
+
+**The driver is `asyncpg`, not `psycopg`.** psycopg's async mode raises
+`InterfaceError: Psycopg cannot use the 'ProactorEventLoop'`, and Proactor is the
+default event loop on Windows. The alternatives were forcing `SelectorEventLoop`
+process-wide — fragile, because uvicorn builds its loop before any of our code
+runs — or dropping to sync SQLAlchemy. Swapping the driver was a URL scheme and a
+dependency. Given up: psycopg 3's sync/async symmetry, and its slightly better
+support for raw SQL parameter styles, which matters when the gap query lands in
+slice 4.
+
+**The Postgres container publishes on host port 5434, not 5432.** This machine runs
+native `postgresql-x64-16` and `postgresql-x64-17` services holding 5432 *and* 5433.
+Windows lets the container bind an already-held port without complaint, and
+connections silently went to the native install, which failed authentication as
+`tracky`. Moving the container was less invasive than stopping two services other
+projects may depend on. If you ever see `InvalidPasswordError` for user `tracky`,
+check what is actually listening on the port before touching credentials.
 
 **Posts return an HTML fragment to HTMX and a 303 redirect otherwise.** The forms
 work with JavaScript disabled and swap in place with it enabled.
