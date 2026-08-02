@@ -29,9 +29,6 @@ _BASE_URL = settings.database_url.rsplit("/", 1)[0]
 TEST_DATABASE_URL = f"{_BASE_URL}/tracky_test"
 ADMIN_DATABASE_URL = f"{_BASE_URL}/postgres"
 
-#: Every test runs as the single hardcoded user.
-USER_ID = 1
-
 
 async def _recreate_database() -> None:
     engine = create_async_engine(ADMIN_DATABASE_URL, isolation_level="AUTOCOMMIT")
