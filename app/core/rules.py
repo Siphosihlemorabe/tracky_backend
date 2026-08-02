@@ -14,6 +14,9 @@ STALE_AFTER_DAYS = 7
 # datetime.weekday(): Monday is 0, Sunday is 6.
 REVIEW_WEEKDAY = 6
 
+# How far back the weekly review looks for things that shipped.
+REVIEW_WINDOW_DAYS = 7
+
 # Sync (slices 2-3).
 SYNC_INTERVAL_HOURS = 6
 BACKFILL_MONTHS = 12
