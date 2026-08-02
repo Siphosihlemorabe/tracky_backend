@@ -1,0 +1,27 @@
+{# One active item on Today. Expects `entry` (a TodayEntry) in scope. #}
+<li class="card{% if entry.is_stale %} card-stale{% endif %}" id="item-{{ entry.item.id }}">
+  <div class="card-head">
+    <a class="card-name" href="/items/{{ entry.item.id }}">{{ entry.item.name }}</a>
+    {% if entry.is_stale %}<span class="badge badge-stale">stale</span>{% endif %}
+  </div>
+
+  {% if entry.item.learning_goal %}
+    <p class="goal">Learning: {{ entry.item.learning_goal }}</p>
+  {% endif %}
+
+  <form class="inline-form"
+        method="post"
+        action="/items/{{ entry.item.id }}/next-action"
+        hx-post="/items/{{ entry.item.id }}/next-action">
+    <label class="sr-only" for="next-action-{{ entry.item.id }}">Next action</label>
+    <input id="next-action-{{ entry.item.id }}"
+           name="next_action"
+           value="{{ entry.item.next_action or '' }}"
+           autocomplete="off">
+    <button type="submit">Save</button>
+  </form>
+
+  <p class="stamp">
+    set {{ entry.item.next_action_set_at.strftime('%d %b %H:%M') }}
+  </p>
+</li>

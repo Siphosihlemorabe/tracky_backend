@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Items — tracky{% endblock %}
+
+{% block content %}
+<h1>Items</h1>
+
+<form class="stacked-form" method="post" action="/items">
+  <h2>New item</h2>
+  <label for="name">Name</label>
+  <input id="name" name="name" required autocomplete="off">
+
+  <label for="learning_goal">Learning goal</label>
+  <input id="learning_goal" name="learning_goal" autocomplete="off"
+         placeholder="Required before it can go active">
+
+  <label for="next_action">Next action</label>
+  <input id="next_action" name="next_action" autocomplete="off"
+         placeholder="Required before it can go active">
+
+  <button type="submit">Add as idea</button>
+</form>
+
+{% if items %}
+  <table class="items-table">
+    <thead>
+      <tr><th>Name</th><th>Status</th><th>Next action</th><th>Learning goal</th></tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+        <tr>
+          <td><a href="/items/{{ item.id }}">{{ item.name }}</a></td>
+          <td><span class="badge badge-{{ item.status }}">{{ item.status }}</span></td>
+          <td>{{ item.next_action or '—' }}</td>
+          <td>{{ item.learning_goal or '—' }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="empty">No items yet.</p>
+{% endif %}
+{% endblock %}

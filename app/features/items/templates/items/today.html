@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Today — tracky{% endblock %}
+
+{% block content %}
+<h1>Today</h1>
+
+<p class="muted">
+  {{ entries | length }} of {{ max_active }} active.
+  Stale after {{ stale_after_days }} days without a new next action.
+</p>
+
+{% if entries %}
+  <ol class="items">
+    {% for entry in entries %}
+      {% include "items/_card.html" %}
+    {% endfor %}
+  </ol>
+{% else %}
+  <p class="empty">
+    Nothing active. <a href="/items">Start something</a>.
+  </p>
+{% endif %}
+{% endblock %}

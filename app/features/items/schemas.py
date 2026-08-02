@@ -31,3 +31,11 @@ class TodayEntry(BaseModel):
 
     item: ItemOut
     is_stale: bool
+
+
+class ItemDetail(BaseModel):
+    """Everything the detail page needs, so the route stays a lookup and a render."""
+
+    item: ItemOut
+    is_stale: bool
+    allowed_transitions: list[str]

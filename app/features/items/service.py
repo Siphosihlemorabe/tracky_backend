@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.rules import MAX_ACTIVE_ITEMS, STALE_AFTER_DAYS, TOO_MANY_ACTIVE_MESSAGE
 from app.features.items.models import ALLOWED_TRANSITIONS, Item, ItemStatus
-from app.features.items.schemas import ItemOut, TodayEntry
+from app.features.items.schemas import ItemDetail, ItemOut, TodayEntry
 
 
 class ItemError(Exception):
@@ -65,6 +65,19 @@ async def get_item(session: AsyncSession, user_id: int, item_id: int) -> Item:
     if item is None:
         raise ItemNotFound(f"No item {item_id}.")
     return item
+
+
+async def get_item_detail(
+    session: AsyncSession, user_id: int, item_id: int, now: datetime | None = None
+) -> ItemDetail:
+    item = await get_item(session, user_id, item_id)
+    return ItemDetail(
+        item=ItemOut.model_validate(item),
+        is_stale=is_stale(item, now=now),
+        allowed_transitions=sorted(
+            status.value for status in ALLOWED_TRANSITIONS[ItemStatus(item.status)]
+        ),
+    )
 
 
 async def list_items(

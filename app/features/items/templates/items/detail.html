@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% set item = detail.item %}
+
+{% block title %}{{ item.name }} — tracky{% endblock %}
+
+{% block content %}
+<h1>
+  {{ item.name }}
+  <span class="badge badge-{{ item.status }}">{{ item.status }}</span>
+  {% if detail.is_stale %}<span class="badge badge-stale">stale</span>{% endif %}
+</h1>
+
+<p class="muted">
+  Created {{ item.created_at.strftime('%d %b %Y') }}
+  {%- if item.shipped_at %} · shipped {{ item.shipped_at.strftime('%d %b %Y') }}{% endif %}
+  {%- if item.repo_full_name %} · {{ item.repo_full_name }}{% endif %}
+</p>
+
+<section>
+  <h2>Next action</h2>
+  <form class="inline-form" method="post" action="/items/{{ item.id }}/next-action"
+        hx-post="/items/{{ item.id }}/next-action">
+    <label class="sr-only" for="next_action">Next action</label>
+    <input id="next_action" name="next_action" value="{{ item.next_action or '' }}"
+           autocomplete="off">
+    <button type="submit">Save</button>
+  </form>
+  {% if item.next_action_set_at %}
+    <p class="stamp">
+      set {{ item.next_action_set_at.strftime('%d %b %H:%M') }} ·
+      stale after {{ stale_after_days }} days
+    </p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>Learning goal</h2>
+  <form class="inline-form" method="post" action="/items/{{ item.id }}/learning-goal"
+        hx-post="/items/{{ item.id }}/learning-goal">
+    <label class="sr-only" for="learning_goal">Learning goal</label>
+    <input id="learning_goal" name="learning_goal" value="{{ item.learning_goal or '' }}"
+           autocomplete="off">
+    <button type="submit">Save</button>
+  </form>
+</section>
+
+<section>
+  <h2>Status</h2>
+  {% if detail.allowed_transitions %}
+    <div class="transitions">
+      {% for target in detail.allowed_transitions %}
+        <form method="post" action="/items/{{ item.id }}/status"
+              hx-post="/items/{{ item.id }}/status">
+          <input type="hidden" name="status" value="{{ target }}">
+          <button type="submit">{{ target }}</button>
+        </form>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">Archived. Nothing further.</p>
+  {% endif %}
+</section>
+
+<p><a href="/items">All items</a> · <a href="/today">Today</a></p>
+{% endblock %}
