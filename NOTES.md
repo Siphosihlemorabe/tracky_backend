@@ -75,6 +75,33 @@ Returning a swapped-in fragment was the other option, but a status change remove
 a card from Today entirely, so half the responses would have had to refresh the
 page anyway. The forms work with JavaScript disabled either way.
 
+**Rejections are retargeted at a `#flash` banner for HTMX callers.** htmx does not
+swap a 4xx into the element that produced it — its default `responseHandling` is
+`{code:"[45]..", swap:false}` — so every domain rejection was silently dropped in
+the browser while the JavaScript-disabled path rendered `error.html` correctly.
+Clicking `active` on a fourth item did nothing visible at all. The route tests did
+not catch it because they post without an `HX-Request` header, taking the other
+branch. Now `_render_error` answers an HTMX caller with a fragment plus
+`HX-Retarget: #flash` and `HX-Reswap: innerHTML`, keeping the honest 400/404.
+Given up: htmx's default of ignoring error bodies, which has to be overridden.
+The alternative was returning 200 so htmx would swap by default — rejected,
+because lying about the status to satisfy a client default is a worse trade than
+one line of configuration.
+
+**That configuration is a `<meta name="htmx-config">` tag, not an inline script.**
+`htmx.min.js` is loaded with `defer`, so an inline script in `<head>` would run
+*before* htmx exists and the assignment would be lost. htmx reads the meta tag
+during its own initialisation, which removes the ordering question entirely.
+
+**The banner clears itself.** A successful write already answers `204` +
+`HX-Refresh: true`, so the page reloads and `#flash` comes back empty. No
+dismissal button, no timeout, no state to own.
+
+**`/items` takes an optional `?status=`**, typed as `ItemStatus` so FastAPI
+rejects an unknown value with a 422 rather than rendering a silently empty table.
+`list_items(statuses=...)` already supported the filter and the template was
+already being handed the status list; only the wiring was missing.
+
 **`scripts/seed.py` seeds the parked and shipped items first.** They pass through
 `active` on the way to their final status, and three active items fill the cap — so
 seeding them last fails with "Park something first." That is the rule working.

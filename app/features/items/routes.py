@@ -43,13 +43,24 @@ async def today_view(
 
 @router.get("/items", response_class=HTMLResponse)
 async def list_view(
-    request: Request, session: SessionDep, user_id: UserIdDep
+    request: Request,
+    session: SessionDep,
+    user_id: UserIdDep,
+    status: ItemStatus | None = None,
 ) -> Response:
-    items = await service.list_items(session, user_id)
+    """`?status=` narrows the table. FastAPI validates it against ItemStatus, so
+    an unknown value is a 422 rather than a silently empty list."""
+    items = await service.list_items(
+        session, user_id, statuses=[status] if status else None
+    )
     return templates.TemplateResponse(
         request,
         "items/list.html",
-        {"items": items, "statuses": [status.value for status in ItemStatus]},
+        {
+            "items": items,
+            "statuses": [value.value for value in ItemStatus],
+            "selected": status.value if status else None,
+        },
     )
 
 

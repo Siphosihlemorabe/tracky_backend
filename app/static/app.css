@@ -84,6 +84,21 @@ a { color: var(--accent); }
 
 .banner-today { border-color: var(--accent); color: var(--accent); }
 
+/* Rejections land here. Empty on a clean page, so it must take no space. */
+#flash:empty { display: none; }
+#flash .error {
+  border: 1px solid var(--warn);
+  border-radius: 4px;
+  padding: .6rem .85rem;
+  margin: 0 0 1.5rem;
+  background: var(--panel);
+}
+
+.filters { display: flex; gap: .75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.filters a { color: var(--muted); text-decoration: none; font-size: .875rem; }
+.filters a:hover { color: var(--accent); }
+.filters .is-selected { color: var(--ink); font-weight: 600; }
+
 form { margin: 0; }
 .inline-form { display: flex; gap: .5rem; }
 .inline-form input { flex: 1; }

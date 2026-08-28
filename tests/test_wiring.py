@@ -7,7 +7,11 @@ from datetime import UTC, datetime, timedelta
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.rules import STALE_AFTER_DAYS
+from app.core.rules import (
+    MAX_ACTIVE_ITEMS,
+    STALE_AFTER_DAYS,
+    TOO_MANY_ACTIVE_MESSAGE,
+)
 from app.core.templating import templates
 from app.features.items import service
 from app.features.items.models import ItemStatus
@@ -156,3 +160,74 @@ async def test_a_missing_item_renders_a_404_page(client: AsyncClient) -> None:
 
     assert response.status_code == 404
     assert "Not allowed" in response.text
+
+
+async def test_a_rejection_reaches_the_htmx_caller(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """The rule htmx would otherwise swallow: a 4xx is not swapped into the
+    element that posted it, so the response has to retarget the banner."""
+    for index in range(MAX_ACTIVE_ITEMS):
+        await make_active(session, f"active {index}")
+    fourth = await make_idea(session, "the fourth")
+
+    response = await client.post(
+        f"/items/{fourth.id}/status",
+        data={"status": ItemStatus.ACTIVE.value},
+        headers={"HX-Request": "true"},
+    )
+
+    assert response.status_code == 400
+    assert response.headers["HX-Retarget"] == "#flash"
+    assert response.headers["HX-Reswap"] == "innerHTML"
+    assert TOO_MANY_ACTIVE_MESSAGE in response.text
+    # A fragment, not a whole page swapped into the banner.
+    assert "<html" not in response.text
+    refreshed = await service.get_item(session, USER_ID, fourth.id)
+    assert refreshed.status == ItemStatus.IDEA
+
+
+async def test_a_missing_item_retargets_for_htmx_too(client: AsyncClient) -> None:
+    response = await client.post(
+        "/items/9999/next-action",
+        data={"next_action": "anything"},
+        headers={"HX-Request": "true"},
+    )
+
+    assert response.status_code == 404
+    assert response.headers["HX-Retarget"] == "#flash"
+
+
+async def test_a_rejection_without_htmx_still_renders_the_full_page(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """Pins the other branch: with JavaScript off the message still arrives."""
+    item = await make_idea(session)
+
+    response = await client.post(
+        f"/items/{item.id}/status", data={"status": ItemStatus.SHIPPED.value}
+    )
+
+    assert response.status_code == 400
+    assert "HX-Retarget" not in response.headers
+    assert "<html" in response.text
+    assert "cannot become shipped" in response.text
+
+
+async def test_items_page_filters_by_status(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    await make_idea(session, "an idea")
+    await make_active(session, "an active one")
+
+    response = await client.get("/items", params={"status": ItemStatus.ACTIVE.value})
+
+    assert response.status_code == 200
+    assert "an active one" in response.text
+    assert "an idea" not in response.text
+
+
+async def test_items_page_rejects_an_unknown_status(client: AsyncClient) -> None:
+    response = await client.get("/items", params={"status": "nonsense"})
+
+    assert response.status_code == 422

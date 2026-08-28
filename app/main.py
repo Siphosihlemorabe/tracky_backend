@@ -10,6 +10,17 @@ from app.features.review.routes import router as review_router
 
 
 def _render_error(request: Request, message: str, status_code: int) -> Response:
+    if request.headers.get("HX-Request"):
+        # htmx will not swap a 4xx into the element that produced it, so a
+        # rejection posted from a form would otherwise be silent. Retarget it at
+        # the page-level banner, keeping the honest status code.
+        return templates.TemplateResponse(
+            request,
+            "_flash.html",
+            {"message": message},
+            status_code=status_code,
+            headers={"HX-Retarget": "#flash", "HX-Reswap": "innerHTML"},
+        )
     return templates.TemplateResponse(
         request, "error.html", {"message": message}, status_code=status_code
     )

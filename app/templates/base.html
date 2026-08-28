@@ -4,6 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{% block title %}tracky{% endblock %}</title>
+    {# htmx ignores 4xx bodies by default, which would make every domain
+       rejection silent. Let them swap; the server retargets them at #flash.
+       A meta tag, not an inline script — htmx.min.js is deferred, so a script
+       here would run before htmx exists. #}
+    <meta name="htmx-config"
+          content='{"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"[45]..","swap":true,"error":true}]}' />
+    <link rel="icon" href="{{ url_for('static', path='favicon.svg') }}" />
     <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}" />
     <script src="{{ url_for('static', path='htmx.min.js') }}" defer></script>
   </head>
@@ -15,6 +22,9 @@
         <a href="/review">Review</a>
       </nav>
     </header>
-    <main>{% block content %}{% endblock %}</main>
+    <main>
+      <div id="flash" aria-live="polite"></div>
+      {% block content %}{% endblock %}
+    </main>
   </body>
 </html>

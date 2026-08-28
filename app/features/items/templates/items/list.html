@@ -21,6 +21,14 @@
   <button type="submit">Add as idea</button>
 </form>
 
+<nav class="filters">
+  <a href="/items" class="{% if not selected %}is-selected{% endif %}">all</a>
+  {% for status in statuses %}
+    <a href="/items?status={{ status }}"
+       class="{% if selected == status %}is-selected{% endif %}">{{ status }}</a>
+  {% endfor %}
+</nav>
+
 {% if items %}
   <table class="items-table">
     <thead>
