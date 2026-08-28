@@ -15,12 +15,18 @@
     <script src="{{ url_for('static', path='htmx.min.js') }}" defer></script>
   </head>
   <body>
-    <header>
+    <header class="topbar">
+      <a class="brand" href="/today">tracky</a>
       <nav>
-        <a href="/today">Today</a>
-        <a href="/items">Items</a>
-        <a href="/review">Review</a>
+        {% set here = request.url.path %}
+        <a href="/today" class="{% if here in ['/', '/today'] %}is-current{% endif %}">Today</a>
+        <a href="/items" class="{% if here.startswith('/items') %}is-current{% endif %}">Items</a>
+        <a href="/review" class="{% if here.startswith('/review') %}is-current{% endif %}">Review</a>
       </nav>
+      <div class="topbar-end">
+        <span class="stamp">{% block headline %}{% endblock %}</span>
+        <a href="/items#new"><button type="button" class="btn-primary">New item</button></a>
+      </div>
     </header>
     <main>
       <div id="flash" aria-live="polite"></div>

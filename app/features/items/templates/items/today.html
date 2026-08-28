@@ -3,12 +3,20 @@
 {% block title %}Today — tracky{% endblock %}
 
 {% block content %}
-<h1>Today</h1>
+{% set stale_count = entries | selectattr('is_stale') | list | length %}
+<div class="page-head">
+  <h1>Today</h1>
+  <p>
+    {{ entries | length }} of {{ max_active }} slots in use.
+    Stale after {{ stale_after_days }} days without a new next action.
+  </p>
+</div>
 
-<p class="muted">
-  {{ entries | length }} of {{ max_active }} active.
-  Stale after {{ stale_after_days }} days without a new next action.
-</p>
+<div class="stat-row">
+  <div class="stat"><b>{{ entries | length }}</b> <span>active</span></div>
+  <div class="stat"><b>{{ stale_count }}</b> <span>stale</span></div>
+  <div class="stat"><b>{{ max_active - (entries | length) }}</b> <span>slots free</span></div>
+</div>
 
 {% if entries %}
   <ol class="items">
@@ -17,8 +25,6 @@
     {% endfor %}
   </ol>
 {% else %}
-  <p class="empty">
-    Nothing active. <a href="/items">Start something</a>.
-  </p>
+  <p class="empty">Nothing active. <a href="/items">Start something</a>.</p>
 {% endif %}
 {% endblock %}

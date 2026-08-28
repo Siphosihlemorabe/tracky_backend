@@ -2,10 +2,15 @@
 
 {% block title %}Items — tracky{% endblock %}
 
-{% block content %}
-<h1>Items</h1>
+{% block headline %}{{ items | length }} items{% endblock %}
 
-<form class="stacked-form" method="post" action="/items">
+{% block content %}
+<div class="page-head">
+  <h1>Items</h1>
+  <p>Ideas wait here until a slot is free. {{ items | length }} shown.</p>
+</div>
+
+<form class="stacked-form" id="new" method="post" action="/items">
   <h2>New item</h2>
   <label for="name">Name</label>
   <input id="name" name="name" required autocomplete="off">
@@ -18,7 +23,7 @@
   <input id="next_action" name="next_action" autocomplete="off"
          placeholder="Required before it can go active">
 
-  <button type="submit">Add as idea</button>
+  <button type="submit" class="btn-primary">Add as idea</button>
 </form>
 
 <nav class="filters">
@@ -30,21 +35,15 @@
 </nav>
 
 {% if items %}
-  <table class="items-table">
-    <thead>
-      <tr><th>Name</th><th>Status</th><th>Next action</th><th>Learning goal</th></tr>
-    </thead>
-    <tbody>
-      {% for item in items %}
-        <tr>
-          <td><a href="/items/{{ item.id }}">{{ item.name }}</a></td>
-          <td><span class="badge badge-{{ item.status }}">{{ item.status }}</span></td>
-          <td>{{ item.next_action or '—' }}</td>
-          <td>{{ item.learning_goal or '—' }}</td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <ul class="plain">
+    {% for item in items %}
+      <li>
+        <a href="/items/{{ item.id }}">{{ item.name }}</a>
+        <span class="badge badge-{{ item.status }}">{{ item.status }}</span>
+        <span class="detail">{{ item.next_action or '—' }}</span>
+      </li>
+    {% endfor %}
+  </ul>
 {% else %}
   <p class="empty">No items yet.</p>
 {% endif %}

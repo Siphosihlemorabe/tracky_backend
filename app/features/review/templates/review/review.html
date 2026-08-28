@@ -3,86 +3,101 @@
 {% block title %}Review — tracky{% endblock %}
 
 {% block content %}
-<h1>Weekly review</h1>
+<div class="page-head">
+  <h1>Weekly review</h1>
+  <p>
+    {{ summary.shipped_this_week | length }} shipped, {{ summary.stale | length }} gone quiet.
+    {% if summary.is_review_day %}
+      It's Sunday. This is the one.
+    {% else %}
+      Review day is Sunday — but here it is anyway.
+    {% endif %}
+  </p>
+</div>
 
-{% if summary.is_review_day %}
-  <p class="banner banner-today">It's Sunday. This is the one.</p>
-{% else %}
-  <p class="banner">Review day is Sunday — but here it is anyway.</p>
-{% endif %}
+<div class="review-grid">
+  <section>
+    <div class="review-head">
+      <h2>Active</h2>
+      <span class="muted">{{ summary.active | length }} of {{ max_active }} · {{ summary.active_slots_free }} free</span>
+    </div>
+    {% if summary.active %}
+      <ul class="plain">
+        {% for entry in summary.active %}
+          <li>
+            <a href="/items/{{ entry.item.id }}">{{ entry.item.name }}</a>
+            <span class="detail">{{ entry.item.next_action }}</span>
+            {% if entry.is_stale %}<span class="badge badge-stale">stale</span>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">Nothing active.</p>
+    {% endif %}
+  </section>
 
-<section>
-  <h2>Active <span class="muted">({{ summary.active | length }} of {{ max_active }}, {{ summary.active_slots_free }} free)</span></h2>
-  {% if summary.active %}
-    <ul class="plain">
-      {% for entry in summary.active %}
-        <li>
-          <a href="/items/{{ entry.item.id }}">{{ entry.item.name }}</a>
-          — {{ entry.item.next_action }}
-          {% if entry.is_stale %}<span class="badge badge-stale">stale</span>{% endif %}
-        </li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p class="empty">Nothing active.</p>
-  {% endif %}
-</section>
+  <section>
+    <div class="review-head">
+      <h2>Gone quiet</h2>
+      <span class="muted">no new next action in {{ stale_after_days }} days</span>
+    </div>
+    {% if summary.stale %}
+      <ul class="plain">
+        {% for entry in summary.stale %}
+          <li>
+            <a href="/items/{{ entry.item.id }}">{{ entry.item.name }}</a>
+            <span class="detail">last set {{ entry.item.next_action_set_at.strftime('%d %b') }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">Nothing stale. Good week.</p>
+    {% endif %}
+  </section>
 
-<section>
-  <h2>Gone quiet <span class="muted">(no new next action in {{ stale_after_days }} days)</span></h2>
-  {% if summary.stale %}
-    <ul class="plain">
-      {% for entry in summary.stale %}
-        <li>
-          <a href="/items/{{ entry.item.id }}">{{ entry.item.name }}</a>
-          — last set {{ entry.item.next_action_set_at.strftime('%d %b') }}
-        </li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p class="empty">Nothing stale. Good week.</p>
-  {% endif %}
-</section>
+  <section>
+    <div class="review-head"><h2>Shipped this week</h2></div>
+    {% if summary.shipped_this_week %}
+      <ul class="plain">
+        {% for item in summary.shipped_this_week %}
+          <li>
+            <a href="/items/{{ item.id }}">{{ item.name }}</a>
+            <span class="detail">{{ item.shipped_at.strftime('%d %b') }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">Nothing shipped.</p>
+    {% endif %}
+  </section>
 
-<section>
-  <h2>Shipped this week</h2>
-  {% if summary.shipped_this_week %}
-    <ul class="plain">
-      {% for item in summary.shipped_this_week %}
-        <li>
-          <a href="/items/{{ item.id }}">{{ item.name }}</a>
-          — {{ item.shipped_at.strftime('%d %b') }}
-        </li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p class="empty">Nothing shipped.</p>
-  {% endif %}
-</section>
+  <section>
+    <div class="review-head"><h2>Parked</h2></div>
+    {% if summary.parked %}
+      <ul class="plain">
+        {% for item in summary.parked %}
+          <li><a href="/items/{{ item.id }}">{{ item.name }}</a></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">Nothing parked.</p>
+    {% endif %}
+  </section>
 
-<section>
-  <h2>Parked</h2>
-  {% if summary.parked %}
-    <ul class="plain">
-      {% for item in summary.parked %}
-        <li><a href="/items/{{ item.id }}">{{ item.name }}</a></li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p class="empty">Nothing parked.</p>
-  {% endif %}
-</section>
-
-<section>
-  <h2>Ideas</h2>
-  {% if summary.ideas %}
-    <ul class="plain">
-      {% for item in summary.ideas %}
-        <li><a href="/items/{{ item.id }}">{{ item.name }}</a></li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p class="empty">No ideas waiting.</p>
-  {% endif %}
-</section>
+  <section>
+    <div class="review-head">
+      <h2>Ideas</h2>
+      <span class="muted">waiting for a slot</span>
+    </div>
+    {% if summary.ideas %}
+      <ul class="plain">
+        {% for item in summary.ideas %}
+          <li><a href="/items/{{ item.id }}">{{ item.name }}</a></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">No ideas waiting.</p>
+    {% endif %}
+  </section>
+</div>
 {% endblock %}
